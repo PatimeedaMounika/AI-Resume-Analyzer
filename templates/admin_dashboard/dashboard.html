@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | AI Resume Analyzer</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6fb;
+            font-family: Arial, sans-serif;
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            background: #171923;
+            color: white;
+            padding: 25px 18px;
+        }
+
+        .sidebar h4 {
+            margin-bottom: 35px;
+            font-weight: bold;
+        }
+
+        .sidebar a,
+        .sidebar .logout-btn {
+            display: block;
+            width: 100%;
+            color: #d1d5db;
+            text-decoration: none;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background: transparent;
+            border: none;
+            text-align: left;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .sidebar a:hover,
+        .sidebar .logout-btn:hover {
+            background: #343a40;
+            color: white;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .stat-card {
+            border: none;
+            border-radius: 14px;
+            padding: 23px;
+            height: 100%;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .stat-card h6 {
+            color: #6b7280;
+        }
+
+        .stat-card h2 {
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            margin-top: 25px;
+        }
+
+        .table th {
+            color: #555;
+            font-size: 14px;
+        }
+
+        .table td {
+            vertical-align: middle;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        @media(max-width: 768px) {
+            .sidebar {
+                min-height: auto;
+            }
+
+            .main-content {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- SIDEBAR -->
+        <div class="col-md-2 sidebar">
+
+            <h4>Admin Panel</h4>
+
+            <a href="{% url 'admin_dashboard:home' %}">
+                Dashboard
+            </a>
+
+            <a href="{% url 'admin_dashboard:users' %}">
+                Manage Users
+            </a>
+
+            <a href="/admin/">
+                Django Admin
+            </a>
+
+            <a href="/">
+                User Website
+            </a>
+
+            <form method="POST" action="{% url 'accounts_logout' %}">
+                {% csrf_token %}
+
+                <button type="submit" class="logout-btn">
+                    Logout
+                </button>
+            </form>
+
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="col-md-10 main-content">
+
+            <div class="topbar">
+
+                <div>
+                    <h2 class="fw-bold">Admin Dashboard</h2>
+
+                    <p class="text-muted">
+                        AI Resume Analyzer - System Overview
+                    </p>
+                </div>
+
+                <div>
+                    <strong>
+                        Welcome, {{ request.user.username }}
+                    </strong>
+                </div>
+
+            </div>
+
+            <!-- STATISTICS -->
+            <div class="row g-4">
+
+                <div class="col-md-4">
+                    <div class="card stat-card">
+                        <h6>Total Registered Users</h6>
+                        <h2>{{ total_users }}</h2>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card stat-card">
+                        <h6>Active Users</h6>
+                        <h2>{{ active_users }}</h2>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card stat-card">
+                        <h6>Inactive Users</h6>
+                        <h2>{{ inactive_users }}</h2>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card stat-card">
+                        <h6>Total Resumes</h6>
+                        <h2>{{ total_resumes }}</h2>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card stat-card">
+                        <h6>Total Job Matches</h6>
+                        <h2>{{ total_job_matches }}</h2>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card stat-card">
+                        <h6>Learning Projects</h6>
+                        <h2>{{ total_learning_projects }}</h2>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card stat-card">
+                        <h6>Total Submissions</h6>
+                        <h2>{{ total_submissions }}</h2>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card stat-card">
+                        <h6>Submitted Projects</h6>
+                        <h2>{{ submitted_projects }}</h2>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card stat-card">
+                        <h6>Pending Projects</h6>
+                        <h2>{{ pending_projects }}</h2>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RECENT USERS -->
+            <div class="section-card">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                    <h5 class="fw-bold">
+                        Recent Registered Users
+                    </h5>
+
+                    <a href="{% url 'admin_dashboard:users' %}"
+                       class="btn btn-primary btn-sm">
+                        View All Users
+                    </a>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover">
+
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Joined Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for user in recent_users %}
+
+                            <tr>
+                                <td>{{ user.username }}</td>
+                                <td>{{ user.email|default:"Not provided" }}</td>
+                                <td>{{ user.date_joined|date:"d M Y" }}</td>
+
+                                <td>
+                                    {% if user.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Inactive</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+                                <td colspan="4" class="text-center">
+                                    No users registered yet.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+            <!-- RECENT JOB MATCHES -->
+            <div class="section-card">
+
+                <h5 class="fw-bold mb-3">Recent Job Matches</h5>
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover">
+
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Job Title</th>
+                                <th>Created Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for match in recent_job_matches %}
+
+                            <tr>
+                                <td>{{ match.user.username }}</td>
+                                <td>{{ match.job_title }}</td>
+                                <td>{{ match.created_at|date:"d M Y" }}</td>
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+                                <td colspan="3" class="text-center">
+                                    No job matches found.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+            <!-- RECENT SUBMISSIONS -->
+            <div class="section-card">
+
+                <h5 class="fw-bold mb-3">Recent Project Submissions</h5>
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover">
+
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Project</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for submission in recent_submissions %}
+
+                            <tr>
+                                <td>{{ submission.user.username }}</td>
+                                <td>{{ submission.project }}</td>
+                                <td>
+                                    {% if submission.is_submitted %}
+                                        <span class="badge bg-success">Submitted</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">Pending</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+                                <td colspan="3" class="text-center">
+                                    No submissions found.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

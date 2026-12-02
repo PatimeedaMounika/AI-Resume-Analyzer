@@ -1,0 +1,393 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Sign In | AI Resume Analyzer{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* =====================================
+   LOGIN PAGE
+===================================== */
+
+.auth-wrapper {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 15px;
+    background: #f4f7fb;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 460px;
+    background: #ffffff;
+    padding: 40px;
+    border-radius: 18px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+}
+
+/* Logo */
+
+.auth-icon {
+    width: 65px;
+    height: 65px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+    color: white;
+    border-radius: 16px;
+    font-size: 24px;
+    font-weight: bold;
+    margin: 0 auto 20px;
+}
+
+/* Heading */
+
+.auth-card h2 {
+    text-align: center;
+    font-weight: 750;
+    color: #172033;
+    margin-bottom: 8px;
+}
+
+.auth-subtitle {
+    text-align: center;
+    color: #718096;
+    margin-bottom: 30px;
+    font-size: 14px;
+}
+
+/* Form */
+
+.auth-card label {
+    display: block;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 8px;
+}
+
+.auth-card input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #dce2ea;
+    border-radius: 9px;
+    outline: none;
+    transition: 0.2s;
+    font-size: 14px;
+    background: #ffffff;
+}
+
+.auth-card input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+}
+
+/* Password */
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 65px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #2563eb;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+/* Login Button */
+
+.auth-btn {
+    padding: 13px;
+    border-radius: 9px;
+    font-weight: 650;
+    background: #2563eb;
+    border: none;
+    margin-top: 12px;
+    transition: 0.2s;
+}
+
+.auth-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+/* Links */
+
+.auth-bottom {
+    text-align: center;
+    margin-top: 25px;
+    margin-bottom: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.auth-bottom a {
+    color: #2563eb;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.auth-bottom a:hover {
+    text-decoration: underline;
+}
+
+/* Divider */
+
+.auth-divider {
+    border-top: 1px solid #edf0f4;
+    margin: 25px 0 15px;
+}
+
+/* Footer */
+
+.auth-security {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 18px;
+    margin-bottom: 0;
+}
+
+/* Error messages */
+
+.auth-error {
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+/* Mobile Responsive */
+
+@media(max-width: 480px) {
+
+    .auth-card {
+        padding: 28px 22px;
+    }
+
+    .auth-wrapper {
+        padding: 25px 12px;
+    }
+
+}
+
+</style>
+
+
+<div class="auth-wrapper">
+
+    <div class="auth-card">
+
+        <!-- LOGO -->
+
+        <div class="auth-icon">
+            AI
+        </div>
+
+
+        <!-- HEADING -->
+
+        <h2>Welcome Back!</h2>
+
+        <p class="auth-subtitle">
+            Sign in to continue your resume journey.
+        </p>
+
+
+        <!-- LOGIN FORM -->
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+
+            <!-- DJANGO FORM ERRORS -->
+
+            {% if form.non_field_errors %}
+
+                <div class="alert alert-danger auth-error">
+
+                    {% for error in form.non_field_errors %}
+                        {{ error }}
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- DJANGO MESSAGES -->
+
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <div class="alert alert-{{ message.tags }} auth-error">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+
+            <!-- USERNAME -->
+
+            <div class="mb-3">
+
+                <label for="{{ form.username.id_for_label }}">
+                    Username
+                </label>
+
+                {{ form.username }}
+
+                {% for error in form.username.errors %}
+
+                    <small class="text-danger">
+                        {{ error }}
+                    </small>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- PASSWORD -->
+
+            <div class="mb-3">
+
+                <label for="{{ form.password.id_for_label }}">
+                    Password
+                </label>
+
+                <div class="password-wrapper">
+
+                    {{ form.password }}
+
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        id="togglePassword"
+                        aria-label="Show password">
+
+                        Show
+
+                    </button>
+
+                </div>
+
+                {% for error in form.password.errors %}
+
+                    <small class="text-danger">
+                        {{ error }}
+                    </small>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- LOGIN BUTTON -->
+
+            <button
+                type="submit"
+                class="btn btn-primary w-100 auth-btn">
+
+                Sign In
+
+            </button>
+
+        </form>
+
+
+        <!-- DIVIDER -->
+
+        <div class="auth-divider"></div>
+
+
+        <!-- REGISTER LINK -->
+
+        <p class="auth-bottom">
+
+            Don't have an account?
+
+            <a href="{% url 'register' %}">
+                Create Account
+            </a>
+
+        </p>
+
+
+        <!-- SECURITY FOOTER -->
+
+        <p class="auth-security">
+
+            Secure authentication powered by AI Resume Analyzer
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- SHOW / HIDE PASSWORD -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const passwordInput = document.getElementById("id_password");
+
+    const toggleButton = document.getElementById("togglePassword");
+
+    if (passwordInput && toggleButton) {
+
+        toggleButton.addEventListener("click", function () {
+
+            if (passwordInput.type === "password") {
+
+                passwordInput.type = "text";
+
+                toggleButton.textContent = "Hide";
+
+                toggleButton.setAttribute(
+                    "aria-label",
+                    "Hide password"
+                );
+
+            } else {
+
+                passwordInput.type = "password";
+
+                toggleButton.textContent = "Show";
+
+                toggleButton.setAttribute(
+                    "aria-label",
+                    "Show password"
+                );
+
+            }
+
+        });
+
+    }
+
+});
+
+</script>
+
+{% endblock %}

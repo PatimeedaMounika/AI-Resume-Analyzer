@@ -1,0 +1,90 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Job Matching | AI Resume Analyzer{% endblock %}
+
+{% block content %}
+
+<div class="auth-wrapper">
+
+    <div class="auth-card" style="max-width:650px;">
+
+        <div class="auth-icon">AI</div>
+
+        <h2>Job Description Matching</h2>
+
+        <p class="auth-subtitle">
+            Compare your resume with your dream job.
+        </p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-success">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Select Your Resume
+                </label>
+
+                {{ form.resume }}
+
+                {{ form.resume.errors }}
+
+            </div>
+
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Job Title
+                </label>
+
+                {{ form.job_title }}
+
+                {{ form.job_title.errors }}
+
+            </div>
+
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Job Description
+                </label>
+
+                {{ form.job_description }}
+
+                {{ form.job_description.errors }}
+
+            </div>
+
+
+            <button type="submit"
+                    class="btn btn-primary w-100 auth-btn">
+
+                Analyze Job Match
+
+            </button>
+
+        </form>
+
+        <p class="auth-bottom">
+            <a href="{% url 'dashboard' %}">
+                Back to Dashboard
+            </a>
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,476 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}User Dashboard | AI Resume Analyzer{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-container {
+        max-width: 1250px;
+        margin: 30px auto;
+        padding: 20px;
+    }
+
+    .welcome-section {
+        background: linear-gradient(135deg, #172554, #2563eb);
+        color: white;
+        padding: 35px;
+        border-radius: 18px;
+        margin-bottom: 28px;
+    }
+
+    .welcome-section h2 {
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .welcome-section p {
+        margin-bottom: 0;
+        opacity: .9;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 24px;
+        box-shadow: 0 4px 18px rgba(0,0,0,.06);
+        height: 100%;
+        transition: .3s;
+        border: 1px solid #eef0f4;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 24px rgba(0,0,0,.1);
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        margin-bottom: 15px;
+    }
+
+    .stat-card h3 {
+        font-size: 28px;
+        font-weight: 700;
+        color: #172554;
+    }
+
+    .stat-card p {
+        color: #64748b;
+        margin: 0;
+    }
+
+    .section-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 4px 18px rgba(0,0,0,.05);
+        border: 1px solid #eef0f4;
+        margin-bottom: 25px;
+    }
+
+    .section-title {
+        font-size: 19px;
+        font-weight: 700;
+        color: #172554;
+        margin-bottom: 20px;
+    }
+
+    .quick-action {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 16px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        text-decoration: none;
+        color: #1e293b;
+        margin-bottom: 12px;
+        transition: .2s;
+    }
+
+    .quick-action:hover {
+        background: #eff6ff;
+        border-color: #93c5fd;
+        color: #1d4ed8;
+    }
+
+    .quick-action .action-icon {
+        font-size: 23px;
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eff6ff;
+        border-radius: 10px;
+    }
+
+    .table thead th {
+        background: #f8fafc;
+        color: #475569;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .table td {
+        vertical-align: middle;
+        color: #334155;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 30px 10px;
+        color: #64748b;
+    }
+
+    .empty-state .empty-icon {
+        font-size: 38px;
+        margin-bottom: 10px;
+    }
+
+    .score-badge {
+        background: #dcfce7;
+        color: #166534;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+    }
+
+    .dashboard-footer {
+        text-align: center;
+        color: #94a3b8;
+        padding: 20px;
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <!-- Welcome Section -->
+    <div class="welcome-section">
+        <h2>
+            Welcome back, {{ request.user.first_name|default:request.user.username }}!
+        </h2>
+        <p>
+            Track your resume performance, discover job opportunities,
+            and improve your career skills.
+        </p>
+    </div>
+
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+
+    <!-- Statistics -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#dbeafe;">
+                    📄
+                </div>
+                <h3>{{ total_resumes|default:0 }}</h3>
+                <p>Total Resumes</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#dcfce7;">
+                    🎯
+                </div>
+                <h3>{{ total_job_matches|default:0 }}</h3>
+                <p>Job Matches</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#fef3c7;">
+                    🚀
+                </div>
+                <h3>{{ total_projects|default:0 }}</h3>
+                <p>Learning Projects</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#f3e8ff;">
+                    ✅
+                </div>
+                <h3>{{ completed_tasks|default:0 }}</h3>
+                <p>Completed Tasks</p>
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="row">
+
+        <!-- Recent Resume Analyses -->
+        <div class="col-lg-8">
+
+            <div class="section-card">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="section-title mb-0">
+                        Recent Resume Analyses
+                    </h5>
+
+                    <a href="{% url 'analyzer:upload_resume' %}"
+                       class="btn btn-primary btn-sm">
+                        + Upload Resume
+                    </a>
+                </div>
+
+                {% if recent_resumes %}
+
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Resume</th>
+                                    <th>ATS Score</th>
+                                    <th>Uploaded</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for resume in recent_resumes %}
+                                    <tr>
+                                        <td>
+                                            {{ resume.title|default:resume.file.name }}
+                                        </td>
+
+                                        <td>
+                                            <span class="score-badge">
+                                                {{ resume.ats_score|default:0 }}%
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            {{ resume.created_at|date:"d M Y" }}
+                                        </td>
+
+                                        <td>
+                                            <a href="{% url 'analyzer:resume_report' resume.id %}"
+                                               class="btn btn-outline-primary btn-sm">
+                                                View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-state">
+                        <div class="empty-icon">📄</div>
+                        <h6>No resumes uploaded yet</h6>
+                        <p>Upload your resume to get your ATS score and improvement suggestions.</p>
+                        <a href="{% url 'analyzer:upload_resume' %}"
+                           class="btn btn-primary">
+                            Upload Resume
+                        </a>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- Recent Job Matches -->
+            <div class="section-card">
+
+                <h5 class="section-title">
+                    Recent Job Matches
+                </h5>
+
+                {% if recent_job_matches %}
+
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Job Title</th>
+                                    <th>Match Score</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for job in recent_job_matches %}
+                                    <tr>
+                                        <td>
+                                            {{ job.job_title|default:"Job Match" }}
+                                        </td>
+
+                                        <td>
+                                            <span class="score-badge">
+                                                {{ job.match_percentage|default:0 }}%
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            {{ job.created_at|date:"d M Y" }}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-state">
+                        <div class="empty-icon">🎯</div>
+                        <h6>No job matches available</h6>
+                        <p>Analyze your skills to discover suitable job opportunities.</p>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- Quick Actions -->
+        <div class="col-lg-4">
+
+            <div class="section-card">
+
+                <h5 class="section-title">
+                    Quick Actions
+                </h5>
+
+                <a href="{% url 'analyzer:upload_resume' %}"
+                   class="quick-action">
+                    <span class="action-icon">📤</span>
+                    <div>
+                        <strong>Upload Resume</strong>
+                        <div class="small text-muted">
+                            Analyze your resume
+                        </div>
+                    </div>
+                </a>
+
+                <a href="{% url 'analyzer:resume_history' %}"
+                   class="quick-action">
+                    <span class="action-icon">📚</span>
+                    <div>
+                        <strong>Resume History</strong>
+                        <div class="small text-muted">
+                            View previous analyses
+                        </div>
+                    </div>
+                </a>
+
+                <a href="{% url 'job_matching:job_match' %}"
+                   class="quick-action">
+                    <span class="action-icon">💼</span>
+                    <div>
+                        <strong>Job Matching</strong>
+                        <div class="small text-muted">
+                            Find matching jobs
+                        </div>
+                    </div>
+                </a>
+
+                <a href="{% url 'job_matching:learning_roadmap' %}"
+                   class="quick-action">
+                    <span class="action-icon">🎓</span>
+                    <div>
+                        <strong>Learning Roadmap</strong>
+                        <div class="small text-muted">
+                            Improve your skills
+                        </div>
+                    </div>
+                </a>
+
+                <a href="{% url 'analytics' %}"
+                   class="quick-action">
+                    <span class="action-icon">📊</span>
+                    <div>
+                        <strong>My Analytics</strong>
+                        <div class="small text-muted">
+                            Track your performance
+                        </div>
+                    </div>
+                </a>
+
+            </div>
+
+
+            <!-- Account Information -->
+            <div class="section-card">
+
+                <h5 class="section-title">
+                    Account Information
+                </h5>
+
+                <p>
+                    <strong>Username:</strong>
+                    {{ request.user.username }}
+                </p>
+
+                <p>
+                    <strong>Email:</strong>
+                    {{ request.user.email|default:"Not provided" }}
+                </p>
+
+                <p class="mb-0">
+                    <strong>Joined:</strong>
+                    {{ request.user.date_joined|date:"d M Y" }}
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Logout -->
+    <div class="text-end mt-3">
+        <form method="POST" action="{% url 'accounts_logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger">
+                Logout
+            </button>
+        </form>
+    </div>
+
+
+    <div class="dashboard-footer">
+        AI Resume Analyzer | Build Your Career With Confidence
+    </div>
+
+</div>
+
+{% endblock %}

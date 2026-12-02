@@ -1,0 +1,406 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Resume Report | AI Resume Analyzer{% endblock %}
+
+{% block content %}
+
+<style>
+.report-container {
+    max-width: 1100px;
+    margin: 25px auto;
+}
+
+.report-card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    margin-bottom: 25px;
+}
+
+.report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.report-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.score-circle {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 10px solid #0d6efd;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 20px auto;
+}
+
+.score-circle h2 {
+    margin: 0;
+    font-size: 38px;
+    font-weight: bold;
+    color: #0d6efd;
+}
+
+.breakdown-row {
+    margin-bottom: 22px;
+}
+
+.progress {
+    height: 10px;
+    border-radius: 10px;
+    background: #e9ecef;
+}
+
+.skill-tag {
+    display: inline-block;
+    background: #e8f1ff;
+    color: #0d6efd;
+    padding: 8px 13px;
+    border-radius: 20px;
+    margin: 5px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.suggestion-item {
+    background: #fff8e6;
+    border-left: 4px solid #ffc107;
+    padding: 15px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+    line-height: 1.6;
+}
+
+.suggestion-item i {
+    color: #d69e00;
+    margin-right: 8px;
+}
+
+.info-row {
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.empty-message {
+    color: #777;
+    padding: 10px 0;
+}
+
+.section-description {
+    color: #6c757d;
+    margin-bottom: 18px;
+}
+
+@media(max-width: 600px) {
+    .report-container {
+        padding: 10px;
+    }
+
+    .report-card {
+        padding: 18px;
+    }
+
+    .report-header {
+        align-items: flex-start;
+    }
+
+    .report-actions {
+        width: 100%;
+    }
+
+    .report-actions a,
+    .report-actions button {
+        width: 100%;
+    }
+}
+
+/* PDF / PRINT STYLING */
+@media print {
+
+    body {
+        background: white !important;
+    }
+
+    nav,
+    header,
+    footer,
+    .report-actions,
+    .no-print {
+        display: none !important;
+    }
+
+    .report-container {
+        max-width: 100%;
+        margin: 0;
+        padding: 10px;
+    }
+
+    .report-card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+        break-inside: avoid;
+        margin-bottom: 15px;
+    }
+
+    .progress {
+        border: 1px solid #ddd;
+    }
+
+    .suggestion-item {
+        break-inside: avoid;
+    }
+
+    a {
+        color: black !important;
+        text-decoration: none !important;
+    }
+}
+</style>
+
+<div class="report-container">
+
+    <!-- HEADER -->
+    <div class="report-header">
+
+        <div>
+            <h2 class="fw-bold">Resume Analysis Report</h2>
+            <p class="text-muted mb-0">{{ resume.title }}</p>
+        </div>
+
+        <div class="report-actions no-print">
+
+            <button type="button"
+                    onclick="window.print()"
+                    class="btn btn-outline-dark">
+                <i class="bi bi-printer"></i>
+                Print Report
+            </button>
+
+            <a href="{% url 'download_resume_report' resume.id %}"
+               class="btn btn-success">
+                <i class="bi bi-file-pdf"></i>
+                Download PDF
+            </a>
+
+            <a href="{% url 'dashboard' %}"
+               class="btn btn-outline-primary">
+                Back to Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- ATS SCORE -->
+    <div class="report-card text-center">
+
+        <h4 class="fw-bold">Your ATS Score</h4>
+
+        <div class="score-circle">
+            <h2>{{ resume.ats_score|default:0 }}</h2>
+            <small class="text-muted">Out of 100</small>
+        </div>
+
+        {% if resume.ats_score >= 75 %}
+            <span class="badge bg-success fs-6">
+                Excellent Resume
+            </span>
+            <p class="text-muted mt-3">
+                Your resume has a good basic structure. Keep improving it.
+            </p>
+
+        {% elif resume.ats_score >= 50 %}
+            <span class="badge bg-warning text-dark fs-6">
+                Needs Improvement
+            </span>
+            <p class="text-muted mt-3">
+                Your resume has a reasonable foundation. Follow the suggestions below.
+            </p>
+
+        {% else %}
+            <span class="badge bg-danger fs-6">
+                Needs More Work
+            </span>
+            <p class="text-muted mt-3">
+                Improve your resume sections, skills and content.
+            </p>
+        {% endif %}
+
+        <p class="text-muted mt-3">
+            This is a basic rule-based resume quality estimate,
+            not a guarantee of an employer's ATS result.
+        </p>
+
+    </div>
+
+    <!-- ATS BREAKDOWN -->
+    <div class="report-card">
+
+        <h4 class="fw-bold mb-2">ATS Score Breakdown</h4>
+
+        <p class="section-description">
+            Understand how your resume performed in each category.
+        </p>
+
+        {% for item in breakdown %}
+
+            <div class="breakdown-row">
+
+                <div class="d-flex justify-content-between mb-2">
+
+                    <strong>{{ item.name }}</strong>
+
+                    <span>
+                        {{ item.score }}/{{ item.max_score }}
+
+                        {% if item.status == 'Complete' or item.status == 'Good' or item.status == 'Found' %}
+                            <span class="text-success">✓</span>
+                        {% else %}
+                            <span class="text-danger">✗</span>
+                        {% endif %}
+
+                    </span>
+
+                </div>
+
+                <div class="progress">
+
+                    <div
+                        class="progress-bar {% if item.score > 0 %}bg-success{% else %}bg-danger{% endif %}"
+                        role="progressbar"
+                        style="width: {% widthratio item.score item.max_score 100 %}%">
+                    </div>
+
+                </div>
+
+                <small class="text-muted">{{ item.status }}</small>
+
+            </div>
+
+        {% empty %}
+
+            <p class="empty-message">
+                No score breakdown available.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- DETECTED SKILLS -->
+    <div class="report-card">
+
+        <h4 class="fw-bold mb-2">Detected Technical Skills</h4>
+
+        <p class="section-description">
+            Technical skills identified from your uploaded resume.
+        </p>
+
+        {% for category, skills in resume.detected_skills.items %}
+
+            <h6 class="mt-3 fw-bold">{{ category }}</h6>
+
+            {% for skill in skills %}
+                <span class="skill-tag">{{ skill }}</span>
+            {% empty %}
+                <p class="text-muted">No skills in this category.</p>
+            {% endfor %}
+
+        {% empty %}
+
+            <p class="empty-message">
+                No technical skills detected.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- IMPROVEMENT SUGGESTIONS -->
+    <div class="report-card">
+
+        <h4 class="fw-bold mb-2">
+            <i class="bi bi-lightbulb text-warning"></i>
+            Resume Improvement Suggestions
+        </h4>
+
+        <p class="section-description">
+            Follow these recommendations to improve your resume quality.
+        </p>
+
+        {% for suggestion in resume.suggestions %}
+
+            <div class="suggestion-item">
+
+                <i class="bi bi-check-circle-fill"></i>
+
+                {{ suggestion }}
+
+            </div>
+
+        {% empty %}
+
+            <p class="empty-message">
+                No suggestions available. Upload and analyze your resume again if needed.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- RESUME INFORMATION -->
+    <div class="report-card">
+
+        <h4 class="fw-bold mb-3">Resume Information</h4>
+
+        <div class="info-row">
+            <strong>Resume Name:</strong>
+            {{ resume.title }}
+        </div>
+
+        <div class="info-row">
+            <strong>Uploaded Date:</strong>
+            {{ resume.uploaded_at|date:"d M Y, h:i A" }}
+        </div>
+
+        <div class="info-row">
+            <strong>File:</strong>
+            {{ resume.resume_file.name }}
+        </div>
+
+        <div class="report-actions no-print mt-3">
+
+            <a href="{{ resume.resume_file.url }}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn btn-outline-primary">
+                <i class="bi bi-eye"></i>
+                Preview Original Resume
+            </a>
+
+            <a href="{{ resume.resume_file.url }}"
+               download
+               class="btn btn-primary">
+                <i class="bi bi-download"></i>
+                Download Original Resume
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

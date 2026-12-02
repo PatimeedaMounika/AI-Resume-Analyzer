@@ -1,0 +1,430 @@
+
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --dark: #111827;
+    --background: #f5f7fb;
+    --white: #ffffff;
+    --text: #374151;
+    --muted: #6b7280;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+.app-navbar {
+    background: var(--white);
+    padding: 16px 0;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+}
+
+.brand-icon {
+    background: var(--primary);
+    color: white;
+    padding: 7px 9px;
+    border-radius: 9px;
+    margin-right: 7px;
+}
+
+.navbar-brand {
+    color: var(--dark);
+    font-size: 21px;
+}
+
+.nav-link {
+    color: var(--text);
+    font-weight: 500;
+    margin: 0 8px;
+}
+
+.nav-link:hover {
+    color: var(--primary);
+}
+
+.btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    border-radius: 8px;
+    padding: 10px 20px;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+}
+
+.app-footer {
+    padding: 25px 10px;
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 50px;
+}
+
+/* Authentication Pages */
+
+.auth-wrapper {
+    min-height: 85vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 460px;
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 15px 50px rgba(37, 99, 235, 0.08);
+    border: 1px solid #e5e7eb;
+}
+
+.auth-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #2563eb, #60a5fa);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    font-size: 22px;
+    font-weight: bold;
+    margin: 0 auto 20px;
+}
+
+.auth-card h2 {
+    text-align: center;
+    font-weight: 700;
+    color: #111827;
+}
+
+.auth-subtitle {
+    text-align: center;
+    color: #6b7280;
+    margin-bottom: 30px;
+}
+
+.auth-card label {
+    font-weight: 600;
+    color: #374151;
+}
+
+.auth-card input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    margin-top: 6px;
+    outline: none;
+}
+
+.auth-card input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.auth-btn {
+    margin-top: 10px;
+    padding: 13px;
+    font-weight: 600;
+}
+
+.auth-bottom {
+    text-align: center;
+    margin-top: 25px;
+    color: #6b7280;
+}
+
+.auth-bottom a {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.auth-bottom a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 576px) {
+    .auth-card {
+        padding: 25px;
+    }
+}
+
+/* Registration form improvements */
+
+.auth-card .helptext {
+    display: block;
+    color: #6b7280;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.auth-card ul {
+    color: #6b7280;
+    font-size: 12px;
+    padding-left: 20px;
+}
+
+.auth-card .errorlist {
+    color: #dc2626;
+    font-size: 13px;
+}
+
+/* Professional Dashboard */
+
+.dashboard-container {
+    max-width: 1250px;
+    margin: auto;
+    padding: 45px 20px;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.welcome-label,
+.section-tag {
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.dashboard-header h2 {
+    color: #111827;
+    font-weight: 700;
+    margin-top: 8px;
+}
+
+.dashboard-header p {
+    color: #6b7280;
+}
+
+.stat-card {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    border: 1px solid #e5e7eb;
+    transition: 0.3s ease;
+    height: 100%;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.06);
+}
+
+.stat-card h6 {
+    color: #6b7280;
+    margin-top: 18px;
+}
+
+.stat-card h2 {
+    font-size: 30px;
+    font-weight: 700;
+    color: #111827;
+    margin-top: 8px;
+}
+
+.stat-card p {
+    font-size: 13px;
+    color: #9ca3af;
+    margin-bottom: 0;
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+}
+
+.blue {
+    background: #dbeafe;
+}
+
+.green {
+    background: #dcfce7;
+}
+
+.purple {
+    background: #ede9fe;
+}
+
+.dashboard-panel {
+    background: white;
+    padding: 28px;
+    border-radius: 16px;
+    border: 1px solid #e5e7eb;
+    height: 100%;
+}
+
+.dashboard-panel h3 {
+    color: #111827;
+    font-weight: 700;
+    margin-top: 12px;
+}
+
+.dashboard-panel h4 {
+    font-weight: 700;
+    color: #111827;
+}
+
+.upload-panel > p {
+    color: #6b7280;
+    line-height: 1.7;
+}
+
+.upload-placeholder {
+    margin-top: 25px;
+    padding: 35px 20px;
+    border: 2px dashed #bfdbfe;
+    background: #f8fbff;
+    border-radius: 14px;
+    text-align: center;
+}
+
+.upload-symbol {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #2563eb;
+    font-size: 32px;
+    margin: auto auto 15px;
+}
+
+.upload-placeholder p {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.quick-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.quick-item > span {
+    font-size: 25px;
+}
+
+.quick-item h6 {
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.quick-item small {
+    color: #9ca3af;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 35px 10px;
+    background: #f9fafb;
+    border-radius: 12px;
+    margin-top: 20px;
+}
+
+.empty-state div {
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+.empty-state p {
+    color: #9ca3af;
+    font-size: 14px;
+}
+
+@media (max-width: 576px) {
+    .dashboard-container {
+        padding: 25px 15px;
+    }
+
+    .dashboard-panel {
+        padding: 20px;
+    }
+}
+
+
+/* =====================================
+   PROFESSIONAL NAVBAR FIX
+===================================== */
+
+.navbar {
+    background-color: #171923 !important;
+    padding: 14px 0;
+    min-height: 70px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Brand name */
+.navbar .navbar-brand {
+    color: #ffffff !important;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.navbar .navbar-brand:hover {
+    color: #00d4ff !important;
+}
+
+/* Navigation links */
+.navbar .navbar-nav .nav-link {
+    color: #f8f9fa !important;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 10px 14px;
+    transition: all 0.3s ease;
+}
+
+/* Hover effect */
+.navbar .navbar-nav .nav-link:hover {
+    color: #00d4ff !important;
+}
+
+/* Username */
+.navbar .navbar-text {
+    color: #ffffff !important;
+    font-weight: 500;
+}
+
+/* Logout button */
+.navbar .btn-outline-info {
+    color: #00d4ff !important;
+    border-color: #00d4ff !important;
+}
+
+.navbar .btn-outline-info:hover {
+    background-color: #00d4ff !important;
+    color: #171923 !important;
+}
+
+/* Mobile menu icon */
+.navbar .navbar-toggler {
+    border-color: #ffffff !important;
+}
+
+.navbar .navbar-toggler-icon {
+    filter: brightness(0) invert(1);
+}

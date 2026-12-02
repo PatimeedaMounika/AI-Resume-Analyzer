@@ -1,0 +1,193 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Upload Resume | AI Resume Analyzer{% endblock %}
+
+{% block extra_css %}
+<style>
+.upload-page {
+    min-height: 75vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 45px 15px;
+}
+
+.upload-card {
+    width: 100%;
+    max-width: 520px;
+    background: #ffffff;
+    padding: 38px;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.10);
+    border: 1px solid #e2e8f0;
+}
+
+.upload-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #dbeafe;
+    color: #2563eb;
+    border-radius: 16px;
+    font-size: 30px;
+}
+
+.upload-card h2 {
+    text-align: center;
+    font-weight: 700;
+    color: #172554;
+    margin-bottom: 10px;
+}
+
+.upload-subtitle {
+    text-align: center;
+    color: #64748b;
+    margin-bottom: 30px;
+    font-size: 14px;
+}
+
+.upload-card label {
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.upload-card .form-control {
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+}
+
+.upload-card .form-control:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.upload-btn {
+    padding: 12px;
+    border-radius: 9px;
+    font-weight: 600;
+    margin-top: 10px;
+    background: #2563eb;
+    border: none;
+}
+
+.upload-btn:hover {
+    background: #1d4ed8;
+}
+
+.upload-bottom {
+    text-align: center;
+    margin-top: 24px;
+    margin-bottom: 0;
+}
+
+.upload-bottom a {
+    text-decoration: none;
+    color: #2563eb;
+    font-weight: 600;
+}
+
+.upload-bottom a:hover {
+    text-decoration: underline;
+}
+
+@media(max-width: 576px) {
+    .upload-card {
+        padding: 25px 20px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="upload-page">
+
+    <div class="upload-card">
+
+        <div class="upload-icon">
+            <i class="bi bi-file-earmark-person"></i>
+        </div>
+
+        <h2>Upload Your Resume</h2>
+
+        <p class="upload-subtitle">
+            Upload your PDF resume for intelligent analysis.
+        </p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-info alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert">
+                    </button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST"
+              action="{% url 'upload_resume' %}"
+              enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <div class="mb-3">
+
+                <label class="form-label">Resume Title</label>
+
+                {{ form.title }}
+
+                {% if form.title.errors %}
+                    <div class="text-danger small mt-1">
+                        {{ form.title.errors }}
+                    </div>
+                {% endif %}
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">Choose PDF Resume</label>
+
+                {{ form.resume_file }}
+
+                {% if form.resume_file.errors %}
+                    <div class="text-danger small mt-1">
+                        {{ form.resume_file.errors }}
+                    </div>
+                {% endif %}
+
+                <small class="text-muted">
+                    Please select a PDF file.
+                </small>
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary w-100 upload-btn">
+                <i class="bi bi-cloud-upload"></i>
+                Upload Resume
+            </button>
+
+        </form>
+
+        <p class="upload-bottom">
+            <a href="{% url 'dashboard' %}">
+                <i class="bi bi-arrow-left"></i>
+                Back to Dashboard
+            </a>
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

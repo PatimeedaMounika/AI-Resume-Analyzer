@@ -1,0 +1,1292 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Job Match Report | AI Resume Analyzer{% endblock %}
+
+{% block extra_css %}
+<style>
+.report-container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.report-header { margin-bottom: 25px; }
+
+.report-header h2 {
+    font-weight: 700;
+    color: #243047;
+}
+
+.report-card {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+}
+
+.score-section { text-align: center; }
+
+.score {
+    font-size: 48px;
+    font-weight: 800;
+    color: #2563eb;
+}
+
+.progress-track {
+    height: 14px;
+    background: #e5e7eb;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 15px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2563eb, #06b6d4);
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+.skill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.skill {
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.matched {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.missing {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.progress-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.progress-stat {
+    padding: 18px;
+    background: #f8fafc;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.progress-stat h3 {
+    font-size: 28px;
+    color: #2563eb;
+    margin-bottom: 5px;
+}
+
+.progress-stat p {
+    color: #64748b;
+    margin: 0;
+}
+
+.roadmap-item {
+    border: 1px solid #e5e7eb;
+    border-left: 5px solid #2563eb;
+    border-radius: 10px;
+    padding: 22px;
+    margin: 20px 0;
+}
+
+.roadmap-item h4 {
+    color: #1e293b;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.duration {
+    display: inline-block;
+    background: #eff6ff;
+    color: #1d4ed8;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.topic-list {
+    list-style: none;
+    padding: 0;
+}
+
+.topic-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.topic-name {
+    font-weight: 500;
+    color: #334155;
+}
+
+.completed-topic {
+    color: #15803d;
+    text-decoration: line-through;
+}
+
+.topic-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.topic-status {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+.status-completed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.progress-btn {
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.complete-btn {
+    background: #16a34a;
+    color: white;
+}
+
+.pending-btn {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+/* WEEKLY SCHEDULE */
+
+.weekly-schedule { margin: 25px 0; }
+
+.weekly-schedule h5 {
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 18px;
+}
+
+.week-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+.week-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.week-header h6 {
+    font-size: 17px;
+    font-weight: 700;
+    color: #1e40af;
+    margin: 0;
+}
+
+.week-percentage {
+    background: #dbeafe;
+    color: #1d4ed8;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.week-progress-track {
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 12px 0;
+}
+
+.week-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2563eb, #06b6d4);
+    border-radius: 20px;
+}
+
+.week-stats {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    color: #64748b;
+    font-size: 13px;
+    margin: 12px 0;
+}
+
+.week-topic-list {
+    list-style: none;
+    padding: 0;
+    margin: 15px 0 0;
+}
+
+.week-topic-list li {
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 7px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.week-topic-list .topic-done {
+    color: #15803d;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.week-topic-list .topic-pending {
+    color: #b45309;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.week-completed { border-left: 5px solid #16a34a; }
+
+/* DAILY TASKS */
+
+.daily-section {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 2px dashed #cbd5e1;
+}
+
+.daily-heading {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 8px;
+}
+
+.daily-description {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.daily-progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.daily-percentage {
+    color: #2563eb;
+    background: #dbeafe;
+    padding: 6px 12px;
+    border-radius: 20px;
+}
+
+.daily-progress-track {
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 12px 0 18px;
+}
+
+.daily-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #16a34a, #22c55e);
+    border-radius: 20px;
+}
+
+.daily-task-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 14px;
+    margin-bottom: 10px;
+}
+
+.daily-task-card.task-completed {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+.daily-task-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.day-label {
+    min-width: 65px;
+    text-align: center;
+    background: #eff6ff;
+    color: #1d4ed8;
+    padding: 7px 9px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.task-title {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 500;
+    margin: 5px 0;
+}
+
+.task-completed .task-title {
+    color: #15803d;
+    text-decoration: line-through;
+}
+
+.daily-task-status {
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 5px;
+}
+
+.daily-task-status.done { color: #15803d; }
+.daily-task-status.pending { color: #b45309; }
+
+.daily-task-card form { margin: 0; }
+.daily-task-card .progress-btn { white-space: nowrap; }
+
+.daily-success {
+    background: #dcfce7;
+    color: #166534;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    margin-top: 15px;
+}
+
+/* WEEKLY MINI PROJECT */
+
+.mini-project-section {
+    margin-top: 25px;
+    padding: 20px;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-left: 5px solid #0284c7;
+    border-radius: 12px;
+}
+
+.mini-project-heading {
+    font-size: 18px;
+    font-weight: 700;
+    color: #075985;
+    margin-bottom: 15px;
+}
+
+.mini-project-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 10px;
+}
+
+.mini-project-description {
+    color: #475569;
+    line-height: 1.7;
+    margin-bottom: 18px;
+}
+
+.mini-project-requirements {
+    background: white;
+    border: 1px solid #e0f2fe;
+    border-radius: 9px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+}
+
+.mini-project-requirements h6 {
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 12px;
+}
+
+.mini-project-requirements ul {
+    padding-left: 20px;
+    margin-bottom: 0;
+}
+
+.mini-project-requirements li {
+    color: #475569;
+    margin-bottom: 9px;
+}
+
+.mini-project-status {
+    display: inline-block;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.mini-project-completed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.mini-project-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.mini-project-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.mini-project-actions form { margin: 0; }
+
+.mini-project-actions button {
+    border: none;
+    border-radius: 7px;
+    padding: 10px 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mini-project-success {
+    background: #dcfce7;
+    color: #166534;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 15px;
+    font-weight: 600;
+}
+
+/* PROJECT SUBMISSION */
+
+.submission-box {
+    margin-top: 22px;
+    padding: 18px;
+    background: white;
+    border: 1px solid #bae6fd;
+    border-radius: 10px;
+}
+
+.submission-box h6 {
+    font-weight: 700;
+    color: #075985;
+    margin-bottom: 15px;
+}
+
+.submission-box label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 7px;
+    color: #334155;
+}
+
+.submission-box input,
+.submission-box textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    margin-bottom: 14px;
+}
+
+.submission-box input:focus,
+.submission-box textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37,99,235,0.1);
+}
+
+.submission-box button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 10px 18px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.submission-link {
+    display: block;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+.submission-link a {
+    color: #2563eb;
+    font-weight: 600;
+}
+
+/* RESOURCES */
+
+.resource-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.resource-links a {
+    text-decoration: none;
+    background: #2563eb;
+    color: white;
+    padding: 9px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+.resource-links a:hover { background: #1d4ed8; }
+
+.practice-list {
+    padding-left: 20px;
+    color: #475569;
+}
+
+.practice-list li { margin-bottom: 8px; }
+
+.action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.action-buttons a,
+.action-buttons button {
+    padding: 11px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+}
+
+.primary-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.secondary-btn {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+@media(max-width:600px) {
+    .report-container { padding: 12px; }
+    .report-card { padding: 18px; }
+    .score { font-size: 38px; }
+    .progress-stats { grid-template-columns: 1fr; }
+
+    .topic-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .topic-actions { flex-wrap: wrap; }
+    .week-card { padding: 14px; }
+
+    .daily-task-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .mini-project-section { padding: 14px; }
+    .mini-project-title { font-size: 17px; }
+}
+
+@media print {
+    nav,
+    .navbar,
+    .action-buttons,
+    .progress-btn,
+    .submission-box form,
+    .daily-task-card form,
+    .mini-project-actions form {
+        display: none !important;
+    }
+
+    body { background: white !important; }
+
+    .report-card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+        break-inside: avoid;
+    }
+
+    .report-container {
+        max-width: 100%;
+        margin: 0;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="report-container">
+
+    <!-- HEADER -->
+
+    <div class="report-header">
+        <h2>Job Match Report</h2>
+        <p>Check how well your resume matches this job description.</p>
+    </div>
+
+    <!-- JOB DETAILS -->
+
+    <div class="report-card">
+        <h3>{{ job_match.job_title }}</h3>
+
+        <p>
+            <strong>Resume:</strong>
+            {{ job_match.resume.title }}
+        </p>
+
+        <p>
+            <strong>Analyzed on:</strong>
+            {{ job_match.created_at|date:"d M Y, h:i A" }}
+        </p>
+    </div>
+
+    <!-- MATCH SCORE -->
+
+    <div class="report-card score-section">
+        <h3>Overall Match Score</h3>
+
+        <div class="score">
+            {{ job_match.match_percentage|floatformat:1 }}%
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill"
+                 style="width: {{ job_match.match_percentage }}%;">
+            </div>
+        </div>
+
+        {% if job_match.match_percentage >= 75 %}
+            <p>Excellent match! Your resume aligns well with this job.</p>
+        {% elif job_match.match_percentage >= 50 %}
+            <p>Good match! Improve your missing skills to increase your score.</p>
+        {% else %}
+            <p>Your resume needs improvement for this job role.</p>
+        {% endif %}
+    </div>
+
+    <!-- MATCHED SKILLS -->
+
+    <div class="report-card">
+        <h3>Matched Skills</h3>
+        <p>Skills found in your resume and job description.</p>
+
+        <div class="skill-list">
+            {% for skill in job_match.matched_skills %}
+                <span class="skill matched">{{ skill }}</span>
+            {% empty %}
+                <p>No matching skills found.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- MISSING SKILLS -->
+
+    <div class="report-card">
+        <h3>Missing Skills</h3>
+        <p>Skills you can learn to improve your job readiness.</p>
+
+        <div class="skill-list">
+            {% for skill in job_match.missing_skills %}
+                <span class="skill missing">{{ skill }}</span>
+            {% empty %}
+                <p>Great! No missing skills identified.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- OVERALL LEARNING PROGRESS -->
+
+    <div class="report-card">
+        <h3>My Learning Progress</h3>
+        <p>Track your progress while learning missing job skills.</p>
+
+        <div class="score">{{ progress_percentage }}%</div>
+
+        <div class="progress-track">
+            <div class="progress-fill"
+                 style="width: {{ progress_percentage }}%;">
+            </div>
+        </div>
+
+        <div class="progress-stats">
+            <div class="progress-stat">
+                <h3>{{ total_topics }}</h3>
+                <p>Total Topics</p>
+            </div>
+
+            <div class="progress-stat">
+                <h3>{{ completed_topics }}</h3>
+                <p>Completed</p>
+            </div>
+
+            <div class="progress-stat">
+                <h3>{{ pending_topics }}</h3>
+                <p>Pending</p>
+            </div>
+        </div>
+
+        {% if total_topics > 0 and completed_topics == total_topics %}
+            <h4 style="color: #16a34a;">
+                Congratulations! You completed your learning roadmap!
+            </h4>
+        {% elif total_topics == 0 %}
+            <p>No learning topics available yet.</p>
+        {% else %}
+            <p>Keep learning! Mark each topic as completed when you finish it.</p>
+        {% endif %}
+    </div>
+
+    <!-- PERSONALIZED LEARNING ROADMAP -->
+
+    <div class="report-card">
+        <h3>Personalized Learning Roadmap</h3>
+
+        <p>
+            Follow these topics, use the free resources,
+            and complete the practice tasks.
+        </p>
+
+        {% for item in missing_skill_roadmap %}
+
+            <div class="roadmap-item">
+
+                <h4>{{ item.skill }}</h4>
+
+                <span class="duration">
+                    Estimated Duration: {{ item.duration }}
+                </span>
+
+                <!-- WEEKLY SCHEDULE -->
+
+                <div class="weekly-schedule">
+
+                    <h5>📅 Week-wise Learning Schedule</h5>
+
+                    <p>
+                        Follow this automatically generated schedule
+                        to learn {{ item.skill }} step by step.
+                    </p>
+
+                    {% for week in item.weekly_schedule %}
+
+                        <div class="week-card {% if week.progress_percentage == 100 %}week-completed{% endif %}">
+
+                            <div class="week-header">
+                                <h6>{{ week.title }}</h6>
+
+                                <span class="week-percentage">
+                                    {{ week.progress_percentage }}% Completed
+                                </span>
+                            </div>
+
+                            <div class="week-progress-track">
+                                <div class="week-progress-fill"
+                                     style="width: {{ week.progress_percentage }}%;">
+                                </div>
+                            </div>
+
+                            <div class="week-stats">
+                                <span>Total: {{ week.total_topics }}</span>
+                                <span>Completed: {{ week.completed_topics }}</span>
+                                <span>Pending: {{ week.pending_topics }}</span>
+                            </div>
+
+                            <!-- WEEKLY TOPICS -->
+
+                            <ul class="week-topic-list">
+                                {% for topic in week.topics %}
+                                    <li>
+                                        <span>{{ topic.name }}</span>
+
+                                        {% if topic.is_completed %}
+                                            <span class="topic-done">✓ Completed</span>
+                                        {% else %}
+                                            <span class="topic-pending">● Pending</span>
+                                        {% endif %}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+
+                            {% if week.progress_percentage == 100 %}
+                                <p style="color: #15803d; font-weight: 600; margin-top: 12px;">
+                                    Congratulations! This week is completed.
+                                </p>
+                            {% endif %}
+
+                            <!-- DAILY TASKS -->
+
+                            <div class="daily-section">
+
+                                <h5 class="daily-heading">
+                                    📅 Daily Learning Tasks
+                                </h5>
+
+                                <p class="daily-description">
+                                    Complete these seven daily activities
+                                    to improve your {{ item.skill }} skills.
+                                </p>
+
+                                <div class="daily-progress-info">
+                                    <span>
+                                        Completed: {{ week.daily_completed }}
+                                        / {{ week.daily_total }} Tasks
+                                    </span>
+
+                                    <span class="daily-percentage">
+                                        {{ week.daily_percentage }}%
+                                    </span>
+                                </div>
+
+                                <div class="daily-progress-track">
+                                    <div class="daily-progress-fill"
+                                         style="width: {{ week.daily_percentage }}%;">
+                                    </div>
+                                </div>
+
+                                {% for task in week.daily_tasks %}
+
+                                    <div class="daily-task-card {% if task.is_completed %}task-completed{% endif %}">
+
+                                        <div class="daily-task-content">
+
+                                            <span class="day-label">
+                                                Day {{ task.day_number }}
+                                            </span>
+
+                                            <div>
+                                                <p class="task-title">
+                                                    {{ task.task_title }}
+                                                </p>
+
+                                                {% if task.is_completed %}
+                                                    <div class="daily-task-status done">
+                                                        ✓ Completed
+                                                    </div>
+                                                {% else %}
+                                                    <div class="daily-task-status pending">
+                                                        ● Pending
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+
+                                        </div>
+
+                                        <form method="POST"
+                                              action="{% url 'toggle_daily_learning_task' job_match.id task.id %}">
+
+                                            {% csrf_token %}
+
+                                            {% if task.is_completed %}
+                                                <input type="hidden"
+                                                       name="completed"
+                                                       value="false">
+
+                                                <button type="submit"
+                                                        class="progress-btn pending-btn">
+                                                    Mark Pending
+                                                </button>
+                                            {% else %}
+                                                <input type="hidden"
+                                                       name="completed"
+                                                       value="true">
+
+                                                <button type="submit"
+                                                        class="progress-btn complete-btn">
+                                                    Mark Completed
+                                                </button>
+                                            {% endif %}
+
+                                        </form>
+
+                                    </div>
+
+                                {% empty %}
+                                    <p>No daily tasks generated for this week.</p>
+                                {% endfor %}
+
+                                {% if week.daily_total > 0 and week.daily_completed == week.daily_total %}
+                                    <div class="daily-success">
+                                        🎉 Excellent! You completed all daily tasks for this week!
+                                    </div>
+                                {% endif %}
+
+                            </div>
+
+                            <!-- WEEKLY MINI PROJECT -->
+
+                            {% if week.mini_project %}
+
+                                <div class="mini-project-section">
+
+                                    <h5 class="mini-project-heading">
+                                        💻 Weekly Mini Project
+                                    </h5>
+
+                                    <h6 class="mini-project-title">
+                                        {{ week.mini_project.title }}
+                                    </h6>
+
+                                    <p class="mini-project-description">
+                                        {{ week.mini_project.description }}
+                                    </p>
+
+                                    <div class="mini-project-requirements">
+
+                                        <h6>Project Requirements</h6>
+
+                                        <ul>
+                                            {% for requirement in week.mini_project.requirements %}
+                                                <li>{{ requirement }}</li>
+                                            {% empty %}
+                                                <li>No requirements available.</li>
+                                            {% endfor %}
+                                        </ul>
+
+                                    </div>
+
+                                    {% if week.mini_project.is_completed %}
+                                        <span class="mini-project-status mini-project-completed">
+                                            ✓ Project Completed
+                                        </span>
+                                    {% else %}
+                                        <span class="mini-project-status mini-project-pending">
+                                            ● Project Pending
+                                        </span>
+                                    {% endif %}
+
+                                    <div class="mini-project-actions">
+
+                                        {% if week.mini_project.is_completed %}
+
+                                            <form method="POST"
+                                                  action="{% url 'toggle_weekly_mini_project' job_match.id week.mini_project.id %}">
+
+                                                {% csrf_token %}
+
+                                                <input type="hidden"
+                                                       name="completed"
+                                                       value="false">
+
+                                                <button type="submit"
+                                                        class="pending-btn">
+                                                    Mark Pending
+                                                </button>
+
+                                            </form>
+
+                                        {% else %}
+
+                                            <form method="POST"
+                                                  action="{% url 'toggle_weekly_mini_project' job_match.id week.mini_project.id %}">
+
+                                                {% csrf_token %}
+
+                                                <input type="hidden"
+                                                       name="completed"
+                                                       value="true">
+
+                                                <button type="submit"
+                                                        class="complete-btn">
+                                                    Mark Project Completed
+                                                </button>
+
+                                            </form>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                    {% if week.mini_project.is_completed %}
+                                        <div class="mini-project-success">
+                                            🎉 Excellent! You successfully completed this week's mini project!
+                                        </div>
+                                    {% endif %}
+
+                                    <!-- PROJECT SUBMISSION FORM -->
+
+                                    <div class="submission-box">
+
+                                        <h6>🚀 Submit Your Project</h6>
+
+                                        {% if week.mini_project.is_submitted %}
+                                            <div class="mini-project-success">
+                                                ✓ Project Submitted Successfully!
+                                            </div>
+                                        {% endif %}
+
+                                        <form method="POST"
+                                              action="{% url 'submit_mini_project' job_match.id week.mini_project.id %}">
+
+                                            {% csrf_token %}
+
+                                            <label for="{{ week.mini_project.submission_form.github_url.id_for_label }}">
+                                                GitHub Repository URL
+                                            </label>
+
+                                            {{ week.mini_project.submission_form.github_url }}
+
+                                            <label for="{{ week.mini_project.submission_form.live_url.id_for_label }}">
+                                                Live Project URL
+                                            </label>
+
+                                            {{ week.mini_project.submission_form.live_url }}
+
+                                            <label for="{{ week.mini_project.submission_form.description.id_for_label }}">
+                                                Project Description
+                                            </label>
+
+                                            {{ week.mini_project.submission_form.description }}
+
+                                            <button type="submit">
+                                                {% if week.mini_project.is_submitted %}
+                                                    Update Submission
+                                                {% else %}
+                                                    Submit Project
+                                                {% endif %}
+                                            </button>
+
+                                        </form>
+
+                                        {% if week.mini_project.github_url %}
+                                            <div class="submission-link">
+                                                <strong>GitHub Repository:</strong>
+                                                <a href="{{ week.mini_project.github_url }}"
+                                                   target="_blank"
+                                                   rel="noopener noreferrer">
+                                                    View Repository
+                                                </a>
+                                            </div>
+                                        {% endif %}
+
+                                        {% if week.mini_project.live_url %}
+                                            <div class="submission-link">
+                                                <strong>Live Project:</strong>
+                                                <a href="{{ week.mini_project.live_url }}"
+                                                   target="_blank"
+                                                   rel="noopener noreferrer">
+                                                    View Live Project
+                                                </a>
+                                            </div>
+                                        {% endif %}
+
+                                    </div>
+
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    {% empty %}
+                        <p>No weekly schedule available.</p>
+                    {% endfor %}
+
+                </div>
+
+                <!-- INDIVIDUAL LEARNING TOPICS -->
+
+                <h5>Learning Topics & Progress Tracking</h5>
+
+                <ul class="topic-list">
+
+                    {% for topic in item.topics %}
+
+                        <li class="topic-row">
+
+                            <span class="topic-name {% if topic.is_completed %}completed-topic{% endif %}">
+                                {{ topic.name }}
+                            </span>
+
+                            <div class="topic-actions">
+
+                                {% if topic.is_completed %}
+
+                                    <span class="topic-status status-completed">
+                                        Completed
+                                    </span>
+
+                                    <form method="POST"
+                                          action="{% url 'toggle_learning_progress' job_match.id topic.progress_id %}">
+
+                                        {% csrf_token %}
+
+                                        <input type="hidden"
+                                               name="completed"
+                                               value="false">
+
+                                        <button type="submit"
+                                                class="progress-btn pending-btn">
+                                            Mark Pending
+                                        </button>
+
+                                    </form>
+
+                                {% else %}
+
+                                    <span class="topic-status status-pending">
+                                        Pending
+                                    </span>
+
+                                    <form method="POST"
+                                          action="{% url 'toggle_learning_progress' job_match.id topic.progress_id %}">
+
+                                        {% csrf_token %}
+
+                                        <input type="hidden"
+                                               name="completed"
+                                               value="true">
+
+                                        <button type="submit"
+                                                class="progress-btn complete-btn">
+                                            Mark Completed
+                                        </button>
+
+                                    </form>
+
+                                {% endif %}
+
+                            </div>
+
+                        </li>
+
+                    {% endfor %}
+
+                </ul>
+
+                <!-- LEARNING RESOURCES -->
+
+                <h5>Free Learning Resources</h5>
+
+                <div class="resource-links">
+
+                    <a href="{{ item.youtube }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        YouTube Course
+                    </a>
+
+                    <a href="{{ item.documentation }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Documentation
+                    </a>
+
+                </div>
+
+                <!-- PRACTICE TASKS -->
+
+                <h5>Practice Tasks / Mini Projects</h5>
+
+                <ul class="practice-list">
+                    {% for task in item.practice %}
+                        <li>{{ task }}</li>
+                    {% endfor %}
+                </ul>
+
+            </div>
+
+        {% empty %}
+
+            <p>
+                🎉 No missing skills!
+                Your resume covers all identified job skills.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- JOB DESCRIPTION -->
+
+    <div class="report-card">
+        <h3>Job Description</h3>
+
+        <p style="white-space: pre-line;">
+            {{ job_match.job_description }}
+        </p>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+
+    <div class="action-buttons">
+
+        <button type="button"
+                onclick="window.print()"
+                class="primary-btn">
+            Download Report as PDF
+        </button>
+
+        <a href="{% url 'job_match' %}"
+           class="primary-btn">
+            Analyze Another Job
+        </a>
+
+        <a href="{% url 'dashboard' %}"
+           class="secondary-btn">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

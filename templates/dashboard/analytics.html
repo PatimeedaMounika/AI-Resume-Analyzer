@@ -1,0 +1,1414 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Analytics Dashboard | AI Resume Analyzer{% endblock %}
+
+{% block extra_css %}
+<style>
+
+/* PAGE LAYOUT */
+
+.analytics-container {
+    max-width: 1450px;
+    margin: auto;
+    padding: 25px 20px 45px;
+}
+
+.analytics-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.analytics-header h2 {
+    font-size: 30px;
+    font-weight: 800;
+    color: #172554;
+    margin-bottom: 8px;
+}
+
+.analytics-header p {
+    color: #64748b;
+    font-size: 15px;
+    margin: 0;
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.header-actions .btn {
+    padding: 11px 17px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* SECTION HEADINGS */
+
+.section-heading {
+    font-size: 20px;
+    font-weight: 800;
+    color: #172554;
+    margin: 28px 0 18px;
+}
+
+/* STATISTICS CARDS */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    background: #ffffff;
+    border: 1px solid #e5ebf3;
+    border-radius: 17px;
+    padding: 25px;
+    min-height: 125px;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.04);
+    transition: all 0.25s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(15, 23, 42, 0.08);
+}
+
+.stat-label {
+    display: block;
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.stat-card h3 {
+    font-size: 29px;
+    font-weight: 800;
+    color: #172554;
+    margin: 0;
+}
+
+.blue { color: #2563eb !important; }
+.green { color: #059669 !important; }
+.cyan { color: #0891b2 !important; }
+.red { color: #dc2626 !important; }
+
+/* CHARTS */
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    margin-bottom: 25px;
+}
+
+.chart-card {
+    background: #ffffff;
+    border: 1px solid #e5ebf3;
+    border-radius: 17px;
+    padding: 24px;
+    min-width: 0;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.04);
+}
+
+.chart-card h5 {
+    font-size: 18px;
+    font-weight: 800;
+    color: #172554;
+    margin-bottom: 8px;
+}
+
+.chart-card p {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 320px;
+}
+
+.skills-chart-container {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    height: 330px;
+    margin: auto;
+}
+
+.project-chart-container {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    height: 280px;
+    margin: auto;
+}
+
+/* EMPTY CHART */
+
+.chart-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 250px;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 14px;
+    background: #f8fafc;
+    border-radius: 12px;
+}
+
+/* PROJECT PROGRESS */
+
+.project-progress-card {
+    background: #ffffff;
+    border: 1px solid #e5ebf3;
+    border-radius: 17px;
+    padding: 24px;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.04);
+    margin-bottom: 25px;
+}
+
+.project-progress-card h5 {
+    font-size: 18px;
+    font-weight: 800;
+    color: #172554;
+    margin-bottom: 8px;
+}
+
+.project-progress-card p {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.project-progress-container {
+    width: 100%;
+    height: 14px;
+    background: #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 20px 0 10px;
+}
+
+.project-progress-fill {
+    height: 100%;
+    background: #059669;
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+/* SMART RECOMMENDATIONS */
+
+.recommendations-section {
+    margin-top: 38px;
+    margin-bottom: 30px;
+}
+
+.recommendations-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.recommendations-heading h5 {
+    font-size: 22px;
+    font-weight: 800;
+    color: #172554;
+    margin-bottom: 7px;
+}
+
+.recommendations-heading p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+
+.recommendations-label {
+    background: #eff6ff;
+    color: #2563eb;
+    padding: 9px 15px;
+    border-radius: 25px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.recommendations-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.recommendation-card {
+    background: #ffffff;
+    border: 1px solid #e5ebf3;
+    border-radius: 17px;
+    padding: 23px;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.04);
+    transition: all 0.25s ease;
+}
+
+.recommendation-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 13px 28px rgba(15, 23, 42, 0.08);
+}
+
+.recommendation-card.success {
+    border-top: 4px solid #059669;
+}
+
+.recommendation-card.warning {
+    border-top: 4px solid #f59e0b;
+}
+
+.recommendation-card.danger {
+    border-top: 4px solid #dc2626;
+}
+
+.recommendation-card.info {
+    border-top: 4px solid #2563eb;
+}
+
+.recommendation-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.recommendation-icon {
+    width: 49px;
+    height: 49px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eff6ff;
+    border-radius: 14px;
+    font-size: 23px;
+}
+
+.priority-tag {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 7px 11px;
+    border-radius: 20px;
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.success .priority-tag {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.warning .priority-tag {
+    background: #fffbeb;
+    color: #b45309;
+}
+
+.danger .priority-tag {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.recommendation-content h6 {
+    font-size: 17px;
+    font-weight: 800;
+    color: #172554;
+    margin-bottom: 9px;
+}
+
+.recommendation-content p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-bottom: 17px;
+}
+
+.recommendation-steps {
+    background: #f8fafc;
+    border: 1px solid #edf1f6;
+    border-radius: 11px;
+    padding: 15px;
+    margin-bottom: 18px;
+}
+
+.recommendation-steps strong {
+    color: #334155;
+    font-size: 12px;
+    display: block;
+    margin-bottom: 9px;
+}
+
+.recommendation-steps ul {
+    padding-left: 19px;
+    margin: 0;
+}
+
+.recommendation-steps li {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+.recommendation-action {
+    display: inline-flex;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 750;
+    color: #2563eb;
+    padding: 10px 14px;
+    border-radius: 9px;
+    background: #eff6ff;
+    transition: all 0.2s ease;
+}
+
+.recommendation-action:hover {
+    color: #ffffff;
+    background: #2563eb;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 992px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .analytics-container {
+        padding: 18px 13px 30px;
+    }
+
+    .analytics-header h2 {
+        font-size: 25px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 17px;
+        min-height: 105px;
+    }
+
+    .stat-card h3 {
+        font-size: 24px;
+    }
+
+    .chart-card {
+        padding: 17px;
+    }
+
+    .chart-container {
+        height: 260px;
+    }
+
+    .skills-chart-container {
+        height: 270px;
+    }
+
+    .recommendations-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 420px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .header-actions {
+        width: 100%;
+    }
+
+    .header-actions .btn {
+        flex: 1;
+        text-align: center;
+    }
+}
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="analytics-container">
+
+    <!-- PAGE HEADER -->
+
+    <div class="analytics-header">
+
+        <div>
+            <h2>Analytics Dashboard</h2>
+            <p>Track your resume performance and job matching progress.</p>
+        </div>
+
+        <div class="header-actions">
+
+            <a href="{% url 'export_analytics' %}"
+               class="btn btn-success">
+                ↓ Export Report
+            </a>
+
+            <a href="{% url 'dashboard' %}"
+               class="btn btn-dark">
+                ← Back to Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- PERFORMANCE OVERVIEW -->
+
+    <h5 class="section-heading">Performance Overview</h5>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <span class="stat-label">Total Resumes</span>
+            <h3>{{ total_resumes }}</h3>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">Analyzed Resumes</span>
+            <h3 class="green">{{ analyzed_count }}</h3>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">Average ATS Score</span>
+            <h3 class="blue">{{ average_score|floatformat:1 }}%</h3>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">Job Matches</span>
+            <h3>{{ total_matches }}</h3>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">Average Match</span>
+            <h3 class="cyan">{{ average_match|floatformat:1 }}%</h3>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">Strong Matches</span>
+            <h3 class="green">{{ high_matches }}</h3>
+        </div>
+
+    </div>
+
+
+    <!-- PROJECT SUBMISSION STATISTICS -->
+
+    <h5 class="section-heading">Project Submission Analytics</h5>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <span class="stat-label">Total Mini Projects</span>
+            <h3>{{ total_projects }}</h3>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">Submitted Projects</span>
+            <h3 class="green">{{ submitted_projects }}</h3>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">Pending Projects</span>
+            <h3 class="red">{{ pending_projects }}</h3>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">Submission Percentage</span>
+            <h3 class="blue">{{ submission_percentage }}%</h3>
+        </div>
+
+    </div>
+
+
+    <!-- PROJECT PROGRESS BAR -->
+
+    <div class="project-progress-card">
+
+        <h5>🚀 Your Project Completion Progress</h5>
+
+        <p>
+            Track how many personalized mini projects you have submitted.
+        </p>
+
+        <div class="d-flex justify-content-between">
+            <strong>Submission Progress</strong>
+            <strong>{{ submission_percentage }}%</strong>
+        </div>
+
+        <div class="project-progress-container">
+
+            <div class="project-progress-fill"
+                 style="width: {{ submission_percentage }}%;">
+            </div>
+
+        </div>
+
+        <small class="text-muted">
+            {{ submitted_projects }} out of {{ total_projects }} projects submitted.
+        </small>
+
+    </div>
+
+
+    <!-- PERFORMANCE CHARTS -->
+
+    <h5 class="section-heading">Performance Analytics</h5>
+
+    <div class="charts-grid">
+
+        <!-- ATS CHART -->
+
+        <div class="chart-card">
+
+            <h5>Resume ATS Scores</h5>
+            <p>ATS score of your analyzed resumes.</p>
+
+            {% if ats_labels %}
+
+                <div class="chart-container">
+                    <canvas id="atsChart"></canvas>
+                </div>
+
+            {% else %}
+
+                <div class="chart-empty">
+                    No analyzed resumes available yet.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- JOB MATCH CHART -->
+
+        <div class="chart-card">
+
+            <h5>Job Match Performance</h5>
+            <p>Compatibility scores across your job matches.</p>
+
+            {% if job_labels %}
+
+                <div class="chart-container">
+                    <canvas id="jobChart"></canvas>
+                </div>
+
+            {% else %}
+
+                <div class="chart-empty">
+                    No job matching data available yet.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- DETECTED SKILLS -->
+
+    <h5 class="section-heading">Skills Analysis</h5>
+
+    <div class="chart-card">
+
+        <h5>Detected Skills by Category</h5>
+        <p>Technical skills identified in your uploaded resumes.</p>
+
+        {% if skill_labels %}
+
+            <div class="skills-chart-container">
+                <canvas id="skillsChart"></canvas>
+            </div>
+
+        {% else %}
+
+            <div class="chart-empty">
+                No detected skills available. Upload and analyze a resume first.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- PROJECT SUBMISSION CHART -->
+
+    <h5 class="section-heading">Project Completion Analysis</h5>
+
+    <div class="chart-card">
+
+        <h5>Mini Project Submission Status</h5>
+
+        <p>
+            Comparison of submitted and pending projects.
+        </p>
+
+        {% if total_projects > 0 %}
+
+            <div class="project-chart-container">
+                <canvas id="projectSubmissionChart"></canvas>
+            </div>
+
+        {% else %}
+
+            <div class="chart-empty">
+                No mini projects available yet.
+                Try analyzing a job to generate your learning roadmap.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- SMART CAREER RECOMMENDATIONS -->
+
+    <div class="recommendations-section">
+
+        <div class="recommendations-heading">
+
+            <div>
+                <h5>💡 Smart Career Recommendations</h5>
+                <p>
+                    Personalized insights to strengthen your resume
+                    and improve your job opportunities.
+                </p>
+            </div>
+
+            <span class="recommendations-label">
+                ✨ PERSONALIZED INSIGHTS
+            </span>
+
+        </div>
+
+
+        <div class="recommendations-grid">
+
+
+            <!-- RESUME RECOMMENDATION -->
+
+            {% if total_resumes == 0 %}
+
+                <div class="recommendation-card info">
+
+                    <div class="recommendation-top">
+                        <div class="recommendation-icon">📄</div>
+                        <span class="priority-tag">GET STARTED</span>
+                    </div>
+
+                    <div class="recommendation-content">
+                        <h6>Upload Your First Resume</h6>
+                        <p>
+                            Start by uploading your resume to discover
+                            your technical skills and ATS score.
+                        </p>
+                    </div>
+
+                    <div class="recommendation-steps">
+                        <strong>Suggested next steps</strong>
+                        <ul>
+                            <li>Prepare your latest resume in PDF format.</li>
+                            <li>Include education, projects and skills.</li>
+                            <li>Upload it for analysis.</li>
+                        </ul>
+                    </div>
+
+                    <a href="{% url 'upload_resume' %}"
+                       class="recommendation-action">
+                        Upload Resume →
+                    </a>
+
+                </div>
+
+            {% elif average_score < 60 %}
+
+                <div class="recommendation-card danger">
+
+                    <div class="recommendation-top">
+                        <div class="recommendation-icon">📈</div>
+                        <span class="priority-tag">HIGH PRIORITY</span>
+                    </div>
+
+                    <div class="recommendation-content">
+                        <h6>Improve Your ATS Score</h6>
+                        <p>
+                            Your current average ATS score is
+                            {{ average_score|floatformat:1 }}%.
+                            Improve the structure and content of your resume.
+                        </p>
+                    </div>
+
+                    <div class="recommendation-steps">
+                        <strong>Suggested next steps</strong>
+                        <ul>
+                            <li>Add missing resume sections.</li>
+                            <li>Include relevant technical skills.</li>
+                            <li>Highlight projects and achievements.</li>
+                        </ul>
+                    </div>
+
+                    <a href="{% url 'upload_resume' %}"
+                       class="recommendation-action">
+                        Review Resume →
+                    </a>
+
+                </div>
+
+            {% elif average_score < 80 %}
+
+                <div class="recommendation-card warning">
+
+                    <div class="recommendation-top">
+                        <div class="recommendation-icon">🎯</div>
+                        <span class="priority-tag">NEEDS ATTENTION</span>
+                    </div>
+
+                    <div class="recommendation-content">
+                        <h6>Strengthen Your Resume</h6>
+                        <p>
+                            Your resume has a good foundation.
+                            Improve keywords and describe your project contributions.
+                        </p>
+                    </div>
+
+                    <div class="recommendation-steps">
+                        <strong>Suggested next steps</strong>
+                        <ul>
+                            <li>Use relevant role-specific keywords.</li>
+                            <li>Add measurable project achievements.</li>
+                            <li>Use strong action verbs.</li>
+                        </ul>
+                    </div>
+
+                    <a href="{% url 'upload_resume' %}"
+                       class="recommendation-action">
+                        Review Resume →
+                    </a>
+
+                </div>
+
+            {% else %}
+
+                <div class="recommendation-card success">
+
+                    <div class="recommendation-top">
+                        <div class="recommendation-icon">🏆</div>
+                        <span class="priority-tag">GOOD PROGRESS</span>
+                    </div>
+
+                    <div class="recommendation-content">
+                        <h6>Great Resume Performance</h6>
+                        <p>
+                            Your average ATS score is strong.
+                            Keep your resume updated with recent projects and achievements.
+                        </p>
+                    </div>
+
+                    <div class="recommendation-steps">
+                        <strong>Suggested next steps</strong>
+                        <ul>
+                            <li>Keep your technical skills updated.</li>
+                            <li>Add recent projects and certifications.</li>
+                            <li>Customize your resume for each role.</li>
+                        </ul>
+                    </div>
+
+                    <a href="{% url 'upload_resume' %}"
+                       class="recommendation-action">
+                        Update Resume →
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- JOB MATCH RECOMMENDATION -->
+
+            {% if total_matches == 0 %}
+
+                <div class="recommendation-card info">
+
+                    <div class="recommendation-top">
+                        <div class="recommendation-icon">💼</div>
+                        <span class="priority-tag">RECOMMENDED</span>
+                    </div>
+
+                    <div class="recommendation-content">
+                        <h6>Try Job Matching</h6>
+                        <p>
+                            Compare your resume with a job description
+                            to discover matching and missing skills.
+                        </p>
+                    </div>
+
+                    <div class="recommendation-steps">
+                        <strong>Suggested next steps</strong>
+                        <ul>
+                            <li>Select your analyzed resume.</li>
+                            <li>Enter a target job description.</li>
+                            <li>Review your compatibility report.</li>
+                        </ul>
+                    </div>
+
+                    <a href="{% url 'job_match' %}"
+                       class="recommendation-action">
+                        Start Job Matching →
+                    </a>
+
+                </div>
+
+            {% elif average_match < 60 %}
+
+                <div class="recommendation-card danger">
+
+                    <div class="recommendation-top">
+                        <div class="recommendation-icon">🔍</div>
+                        <span class="priority-tag">HIGH PRIORITY</span>
+                    </div>
+
+                    <div class="recommendation-content">
+                        <h6>Improve Job Compatibility</h6>
+                        <p>
+                            Your average job match is
+                            {{ average_match|floatformat:1 }}%.
+                            Review missing skills in your job reports.
+                        </p>
+                    </div>
+
+                    <div class="recommendation-steps">
+                        <strong>Suggested next steps</strong>
+                        <ul>
+                            <li>Identify skills missing from your resume.</li>
+                            <li>Learn relevant technologies.</li>
+                            <li>Build projects using those skills.</li>
+                        </ul>
+                    </div>
+
+                    <a href="{% url 'job_match_history' %}"
+                       class="recommendation-action">
+                        View Job History →
+                    </a>
+
+                </div>
+
+            {% elif average_match < 80 %}
+
+                <div class="recommendation-card warning">
+
+                    <div class="recommendation-top">
+                        <div class="recommendation-icon">🚀</div>
+                        <span class="priority-tag">KEEP IMPROVING</span>
+                    </div>
+
+                    <div class="recommendation-content">
+                        <h6>Increase Your Job Match</h6>
+                        <p>
+                            Your resume matches some job requirements.
+                            Work on the missing skills to improve compatibility.
+                        </p>
+                    </div>
+
+                    <div class="recommendation-steps">
+                        <strong>Suggested next steps</strong>
+                        <ul>
+                            <li>Review job requirements carefully.</li>
+                            <li>Improve relevant technical skills.</li>
+                            <li>Update your resume with relevant experience.</li>
+                        </ul>
+                    </div>
+
+                    <a href="{% url 'job_match_history' %}"
+                       class="recommendation-action">
+                        View Job History →
+                    </a>
+
+                </div>
+
+            {% else %}
+
+                <div class="recommendation-card success">
+
+                    <div class="recommendation-top">
+                        <div class="recommendation-icon">⭐</div>
+                        <span class="priority-tag">GOOD PROGRESS</span>
+                    </div>
+
+                    <div class="recommendation-content">
+                        <h6>Strong Job Compatibility</h6>
+                        <p>
+                            Your average job match is strong.
+                            Continue tailoring your resume to each opportunity.
+                        </p>
+                    </div>
+
+                    <div class="recommendation-steps">
+                        <strong>Suggested next steps</strong>
+                        <ul>
+                            <li>Keep practicing interview questions.</li>
+                            <li>Build projects relevant to target roles.</li>
+                            <li>Customize your resume for each job.</li>
+                        </ul>
+                    </div>
+
+                    <a href="{% url 'job_match_history' %}"
+                       class="recommendation-action">
+                        View Job History →
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- SKILLS RECOMMENDATION -->
+
+            <div class="recommendation-card info">
+
+                <div class="recommendation-top">
+                    <div class="recommendation-icon">📚</div>
+                    <span class="priority-tag">SKILL DEVELOPMENT</span>
+                </div>
+
+                <div class="recommendation-content">
+
+                    <h6>Keep Learning New Skills</h6>
+
+                    <p>
+                        {% if skill_labels %}
+                            Your resume contains detected technical skills.
+                            Compare them with your target job requirements.
+                        {% else %}
+                            Add technical skills to your resume and
+                            analyze it to discover your skill profile.
+                        {% endif %}
+                    </p>
+
+                </div>
+
+                <div class="recommendation-steps">
+                    <strong>Suggested next steps</strong>
+                    <ul>
+                        <li>Identify technologies required for your target role.</li>
+                        <li>Practice skills not yet included in your resume.</li>
+                        <li>Build practical projects and document them.</li>
+                    </ul>
+                </div>
+
+                <a href="{% url 'job_match' %}"
+                   class="recommendation-action">
+                    Explore Job Requirements →
+                </a>
+
+            </div>
+
+
+            <!-- PROJECT SUBMISSION RECOMMENDATION -->
+
+            {% if total_projects == 0 %}
+
+                <div class="recommendation-card info">
+
+                    <div class="recommendation-top">
+                        <div class="recommendation-icon">🚀</div>
+                        <span class="priority-tag">GET STARTED</span>
+                    </div>
+
+                    <div class="recommendation-content">
+                        <h6>Generate Your First Mini Project</h6>
+                        <p>
+                            Analyze a job description to receive personalized
+                            weekly mini projects based on your missing skills.
+                        </p>
+                    </div>
+
+                    <div class="recommendation-steps">
+                        <strong>Suggested next steps</strong>
+                        <ul>
+                            <li>Choose your target job role.</li>
+                            <li>Analyze your missing skills.</li>
+                            <li>Start your personalized learning roadmap.</li>
+                        </ul>
+                    </div>
+
+                    <a href="{% url 'job_match' %}"
+                       class="recommendation-action">
+                        Generate Projects →
+                    </a>
+
+                </div>
+
+            {% elif pending_projects > 0 %}
+
+                <div class="recommendation-card warning">
+
+                    <div class="recommendation-top">
+                        <div class="recommendation-icon">📚</div>
+                        <span class="priority-tag">ACTION REQUIRED</span>
+                    </div>
+
+                    <div class="recommendation-content">
+                        <h6>Complete Your Pending Projects</h6>
+                        <p>
+                            You have {{ pending_projects }} projects waiting
+                            for submission. Complete them to strengthen
+                            your practical experience.
+                        </p>
+                    </div>
+
+                    <div class="recommendation-steps">
+                        <strong>Suggested next steps</strong>
+                        <ul>
+                            <li>Review your weekly project requirements.</li>
+                            <li>Complete the pending projects.</li>
+                            <li>Upload GitHub and live project links.</li>
+                        </ul>
+                    </div>
+
+                    <a href="{% url 'job_match_history' %}"
+                       class="recommendation-action">
+                        View Learning Roadmap →
+                    </a>
+
+                </div>
+
+            {% else %}
+
+                <div class="recommendation-card success">
+
+                    <div class="recommendation-top">
+                        <div class="recommendation-icon">🏆</div>
+                        <span class="priority-tag">ALL COMPLETED</span>
+                    </div>
+
+                    <div class="recommendation-content">
+                        <h6>Excellent Project Progress!</h6>
+                        <p>
+                            You have submitted all your generated mini projects.
+                            Keep building new projects and updating your portfolio.
+                        </p>
+                    </div>
+
+                    <div class="recommendation-steps">
+                        <strong>Suggested next steps</strong>
+                        <ul>
+                            <li>Improve your existing GitHub repositories.</li>
+                            <li>Deploy your projects online.</li>
+                            <li>Prepare to explain your projects in interviews.</li>
+                        </ul>
+                    </div>
+
+                    <a href="{% url 'job_match' %}"
+                       class="recommendation-action">
+                        Analyze Another Job →
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- CHART DATA -->
+
+{{ ats_labels|json_script:"ats-labels" }}
+{{ ats_scores|json_script:"ats-scores" }}
+
+{{ job_labels|json_script:"job-labels" }}
+{{ job_scores|json_script:"job-scores" }}
+
+{{ skill_labels|json_script:"skill-labels" }}
+{{ skill_values|json_script:"skill-values" }}
+
+{{ submitted_projects|json_script:"submitted-projects-data" }}
+{{ pending_projects|json_script:"pending-projects-data" }}
+
+
+<!-- CHART.JS -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    function getJSON(id) {
+
+        const element = document.getElementById(id);
+
+        if (!element) {
+            return [];
+        }
+
+        try {
+            return JSON.parse(element.textContent);
+        } catch (error) {
+            return [];
+        }
+
+    }
+
+
+    const atsLabels = getJSON("ats-labels");
+    const atsScores = getJSON("ats-scores");
+
+    const jobLabels = getJSON("job-labels");
+    const jobScores = getJSON("job-scores");
+
+    const skillLabels = getJSON("skill-labels");
+    const skillValues = getJSON("skill-values");
+
+
+    // ATS CHART
+
+    const atsCanvas = document.getElementById("atsChart");
+
+    if (atsCanvas && atsLabels.length > 0) {
+
+        new Chart(atsCanvas, {
+
+            type: "bar",
+
+            data: {
+                labels: atsLabels,
+
+                datasets: [{
+                    label: "ATS Score (%)",
+                    data: atsScores,
+                    backgroundColor: "#3b82f6",
+                    borderRadius: 8,
+                    maxBarThickness: 65
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+
+                        ticks: {
+                            callback: function(value) {
+                                return value + "%";
+                            }
+                        }
+                    }
+                },
+
+                plugins: {
+                    legend: {
+                        position: "top"
+                    }
+                }
+            }
+
+        });
+
+    }
+
+
+    // JOB MATCH CHART
+
+    const jobCanvas = document.getElementById("jobChart");
+
+    if (jobCanvas && jobLabels.length > 0) {
+
+        new Chart(jobCanvas, {
+
+            type: "bar",
+
+            data: {
+                labels: jobLabels,
+
+                datasets: [{
+                    label: "Job Match (%)",
+                    data: jobScores,
+                    backgroundColor: "#14b8a6",
+                    borderRadius: 8,
+                    maxBarThickness: 65
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+
+                        ticks: {
+                            callback: function(value) {
+                                return value + "%";
+                            }
+                        }
+                    }
+                },
+
+                plugins: {
+                    legend: {
+                        position: "top"
+                    }
+                }
+            }
+
+        });
+
+    }
+
+
+    // DETECTED SKILLS DOUGHNUT CHART
+
+    const skillsCanvas = document.getElementById("skillsChart");
+
+    if (skillsCanvas && skillLabels.length > 0) {
+
+        new Chart(skillsCanvas, {
+
+            type: "doughnut",
+
+            data: {
+                labels: skillLabels,
+
+                datasets: [{
+                    label: "Detected Skills",
+                    data: skillValues,
+
+                    backgroundColor: [
+                        "#3b82f6",
+                        "#14b8a6",
+                        "#f59e0b",
+                        "#8b5cf6",
+                        "#ec4899",
+                        "#06b6d4"
+                    ],
+
+                    borderWidth: 2,
+                    borderColor: "#ffffff"
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+
+        });
+
+    }
+
+
+    // PROJECT SUBMISSION DOUGHNUT CHART
+
+    const projectCanvas = document.getElementById("projectSubmissionChart");
+
+    if (projectCanvas) {
+
+        const submittedProjects = Number(
+            getJSON("submitted-projects-data")
+        );
+
+        const pendingProjects = Number(
+            getJSON("pending-projects-data")
+        );
+
+        new Chart(projectCanvas, {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: [
+                    "Submitted Projects",
+                    "Pending Projects"
+                ],
+
+                datasets: [{
+
+                    data: [
+                        submittedProjects,
+                        pendingProjects
+                    ],
+
+                    backgroundColor: [
+                        "#059669",
+                        "#f59e0b"
+                    ],
+
+                    borderWidth: 2,
+                    borderColor: "#ffffff"
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+                        position: "bottom"
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+});
+
+</script>
+
+{% endblock %}
